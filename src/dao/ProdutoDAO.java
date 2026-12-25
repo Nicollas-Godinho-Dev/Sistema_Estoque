@@ -1,27 +1,29 @@
 package dao;
 
+import config.ConnectionFactory;
 import model.Produto;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 public class ProdutoDAO {
 
-  private static final String CAMINHO_ARQUIVO = "data/produtos.csv";
+    public void salvar(Produto produto) {
+        String sql = "INSERT INTO produtos (nome, preco, quantidade, categoria) VALUES (?, ?, ?, ?)";
 
-  public void salvar(Produto produto) {
-    try (BufferedWriter bw = new BufferedWriter(new FileWriter(CAMINHO_ARQUIVO, true))) {
-      bw.write(produto.toCSV());
-      bw.newLine();
-    } catch (IOException e) {
-      System.out.println("Erro ao salvar no arquivo: " + e.getMessage());
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, produto.getNome());
+            stmt.setDouble(2, produto.getPreco());
+            stmt.setInt(3, produto.getQuantidade());
+            stmt.setString(4, produto.getCategoria());
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao salvar produto: " + e.getMessage(), e);
+        }
     }
-  }
 
   public List<Produto> buscarTodos() {
     List<Produto> produtos = new ArrayList<>();
