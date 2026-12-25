@@ -52,18 +52,34 @@ public class ProdutoDAO {
     return produtos;
 }
 
-  public void atualizarArquivo(List<Produto> produtos) {
-    try (BufferedWriter bw = new BufferedWriter(new FileWriter(CAMINHO_ARQUIVO))) {
-      bw.write("nome;preco;quantidade;categoria");
-      bw.newLine();
+  public void atualizar(Produto produto) {
+        String sql = "UPDATE produtos SET preco = ?, quantidade = ?, categoria = ? WHERE LOWER(nome) = LOWER(?)";
 
-      for (Produto p : produtos) {
-        bw.write(p.toCSV());
-        bw.newLine();
-      }
-    } catch (IOException e) {
-      System.out.println("Erro ao atualizar o arquivo: " + e.getMessage());
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setDouble(1, produto.getPreco());
+            stmt.setInt(2, produto.getQuantidade());
+            stmt.setString(3, produto.getCategoria());
+            stmt.setString(4, produto.getNome());
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao atualizar produto: " + e.getMessage(), e);
+        }
     }
-  }
+
+    public void deletar(String nome) {
+        String sql = "DELETE FROM produtos WHERE LOWER(nome) = LOWER(?)";
+
+        try (Connection conn = ConnectionFactory.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, nome);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Erro ao deletar produto: " + e.getMessage(), e);
+        }
+    }
   
 }
