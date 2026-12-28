@@ -1,55 +1,97 @@
-📦 Sistema de Controle de Estoque (Java CLI)Aplicação console desenvolvida em Java puro para gerenciamento completo de inventário, focada em boas práticas de Programação Orientada a Objetos (POO), separação de responsabilidades em camadas, persistência local e tratamento robusto de exceções.
+# Sistema de Gerenciamento de Estoque
 
-🏗️ Arquitetura e Organização do ProjetoO sistema foi refatorado do modelo procedural para uma arquitetura em camadas (Model-DAO-Service), isolando a interface de linha de comando das regras de negócio e da persistência de dados:
+Aplicação backend em **Java** para controle de estoque com persistência relacional em **PostgreSQL** via **JDBC**.
 
-Sistema_Estoque/
-├── src/
-│   ├── model/
-│   │   └── Produto.java               # Entidade de domínio e comportamento de saldo
-│   ├── dao/
-│   │   └── ProdutoDAO.java            # Persistência e leitura em arquivo CSV
-│   ├── service/
-│   │   └── EstoqueService.java        # Regras de negócio e validações (Guard Clauses)
-│   ├── exception/
-│   │   └── RegraNegocioException.java # Exceção customizada para violações de domínio
-│   └── SistemaEstoque.java            # Interface CLI (Menu, Scanner e captura de erros)
-└── estoque.csv                        # Base de dados persistida localmente
+Este projeto nasceu como um sistema em linha de comando (CLI) salvando dados em arquivo local (CSV) e foi refatorado para uma **arquitetura em camadas** utilizando banco de dados relacional. A migração aplicou na prática os padrões **DAO** (*Data Access Object*) e **Factory** (`ConnectionFactory`), além de tratamento centralizado de regras de negócio com exceções customizadas (`RegraNegocioException`).
 
-Principais Decisões TécnicasSeparação de Responsabilidades: A classe principal (SistemaEstoque) atua apenas na entrada/saída de dados, delegando todas as validações para EstoqueService.
+---
 
-Tratamento de Exceções Customizadas: Substituição de retornos booleanos genéricos pela exceção RegraNegocioException combinada com Guard Clauses, garantindo feedback preciso ao usuário sem interromper o fluxo da aplicação.Persistência Desacoplada: O acesso ao arquivo .csv fica encapsulado na camada DAO, preparando o terreno para a futura migração para banco de dados relacional sem impacto nas regras de negócio.
+## O que este projeto faz
 
-⚙️ Funcionalidades
-CRUD Completo de Produtos: Cadastro, listagem geral, busca por nome (case-insensitive), edição de dados e remoção.
+- **Cadastrar produto:** valida nome único, preço maior que zero, quantidade inicial não negativa e categoria obrigatória antes de persistir no banco.
+- **Listar produtos:** consulta todos os registros do PostgreSQL ordenados por `id`.
+- **Buscar produto por nome:** realiza busca *case-insensitive* (ignora maiúsculas e minúsculas).
+- **Alterar dados do produto:** atualiza preço, quantidade e categoria diretamente no banco via `UPDATE`.
+- **Registrar entrada e saída de estoque:** controla o saldo de itens impedindo saídas maiores que a quantidade disponível.
+- **Remover produto:** exclui o registro correspondente diretamente da tabela via `DELETE`.
 
-Movimentação de Estoque: Registro de entradas e saídas com bloqueio automático para saldos insuficientes ou quantidades inválidas.Validações de Integridade: Impedimento de nomes duplicados, campos vazios, preços zerados/negativos e entradas inválidas de teclado (InputMismatchException).
+---
 
-Relatório Gerencial: Exibição do total de itens cadastrados, soma geral de unidades e alerta automático de produtos com estoque baixo ($\le 5$ unidades).
+## Tecnologias e Conceitos Aplicados
 
-🚀 Como Executar o Projeto
+- **Java:** Programação Orientada a Objetos (POO), Collections (`List`/`ArrayList`) e tratamento de exceções customizadas.
+- **PostgreSQL:** Banco de dados relacional para persistência definitiva dos dados.
+- **JDBC (Java Database Connectivity):** Integração direta entre Java e PostgreSQL utilizando `Connection`, `PreparedStatement` e `ResultSet`.
+- **Segurança e Recursos:** Uso de `PreparedStatement` (prevenção contra *SQL Injection*) e `try-with-resources` (fechamento automático de conexões e cursores).
+- **Padrões de Projeto:**
+  - **DAO (`ProdutoDAO`):** isola todo o código SQL da lógica de negócio.
+  - **Factory (`ConnectionFactory`):** centraliza a criação e configuração da conexão com o banco.
 
-Pré-requisitosJDK 17 ou superior instalado e configurado no PATH.
+---
 
-Terminal (PowerShell, CMD, Bash ou terminal integrado do VS Code).
+## Arquitetura do Projeto
 
-Passo a Passo
-Clone o repositório:
-git clone https://github.com/Nicollas-Godinho-Dev/Sistema_Estoque.git
-cd Sistema_Estoque
+```text
+src/
+├── config/
+│   └── ConnectionFactory.java      # Centraliza URL, usuário, senha e abertura de conexões JDBC
+├── dao/
+│   └── ProdutoDAO.java             # Operações CRUD em SQL (INSERT, SELECT, UPDATE, DELETE)
+├── exception/
+│   └── RegraNegocioException.java  # Exceção customizada para validações de domínio
+├── model/
+│   └── Produto.java                # Entidade de domínio e métodos de movimentação de estoque
+├── service/
+│   └── EstoqueService.java         # Regras de negócio, validações e orquestração com o DAO
+└── SistemaEstoque.java             # Interface de linha de comando (menu interativo no terminal)
+```
 
-Compile os arquivos fonte:
-javac -d bin src\exception\*.java src\model\*.java src\dao\*.java src\service\*.java src\*.java
+### Fluxo de execução
+`SistemaEstoque` (interface) -> `EstoqueService` (regras e validações) -> `ProdutoDAO` (SQL/JDBC) -> `ConnectionFactory` -> **PostgreSQL**
 
-Execute a aplicação:
-java -cp bin SistemaEstoque
+---
 
-🗺️ Roadmap de Evolução
-[x] Estruturação orientada a objetos (Produto)
-[x] Persistência de dados em arquivo .csv (ProdutoDAO)
-[x] Refatoração para arquitetura em camadas (Model-DAO-Service)
-[x] Validações de negócio com exceções customizadas (RegraNegocioException)
-[ ] Migração da camada DAO para PostgreSQL + JDBC
-[ ] Evolução para API REST com Spring Boot
+## Como Executar Localmente
 
-👨‍💻Autor
-Desenvolvido por Nicollas Godinho
+### 1. Pré-requisitos
+- **Java (JDK)** instalado.
+- **PostgreSQL** instalado e em execução.
+- **Driver JDBC do PostgreSQL** (`.jar`) dentro da pasta `lib/` do projeto.
+
+### 2. Criar o banco de dados e a tabela
+
+Conecte ao PostgreSQL e execute:
+
+```sql
+CREATE DATABASE sistema_estoque;
+
+\c sistema_estoque
+
+CREATE TABLE produtos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    preco NUMERIC(10, 2) NOT NULL,
+    quantidade INT NOT NULL,
+    categoria VARCHAR(50) NOT NULL
+);
+```
+
+### 3. Compilar e executar o projeto
+
+No terminal, na raiz do repositório:
+
+```bash
+javac -d bin -cp "lib/*" src/config/*.java src/exception/*.java src/model/*.java src/dao/*.java src/service/*.java src/*.java
+java -cp "bin:lib/*" SistemaEstoque
+```
+
+---
+
+## Evolução do Projeto
+
+- [x] Estrutura inicial em Java com POO e persistência em arquivo CSV.
+- [x] Refatoração para arquitetura em camadas (`model`, `service`, `dao`, `exception`, `config`).
+- [x] Migração completa da persistência de CSV para **PostgreSQL** via **JDBC**.
+- [x] Remoção do legado de arquivos locais (`data/` e `.csv`).
+- [ ] Evoluir o sistema para uma **API REST** com **Spring Boot** e **Spring Data JPA**.
+- [ ] Substituir a identificação por `nome` nas operações de `UPDATE` e `DELETE` pelo `id` gerado pelo banco.
