@@ -69,8 +69,9 @@ public class EstoqueService {
     if (novaCategoria == null || novaCategoria.trim().isEmpty()) {
       throw new RegraNegocioException("Produto não pode ter categoria vazia!");
     }
-      estoque.set(indice, new Produto(novoNome, novoPreco, novaQuantidade, novaCategoria));
-      produtoDAO.atualizarArquivo(estoque);
+      Produto atualizado = new Produto(novoNome, novoPreco, novaQuantidade, novaCategoria);
+      estoque.set(indice, atualizado);
+      produtoDAO.atualizar(atualizado);
   }
 
   public void remover(String nome) throws RegraNegocioException {
@@ -79,8 +80,8 @@ public class EstoqueService {
       throw new RegraNegocioException("Produto não encontrado para remoção.");
     }
 
-    estoque.remove(indice);
-    produtoDAO.atualizarArquivo(estoque);
+      estoque.remove(indice);
+      produtoDAO.deletar(nome);
   }
 
   public void registrarEntrada(String nome, int quantidade) throws RegraNegocioException {
@@ -91,8 +92,9 @@ public class EstoqueService {
     if (quantidade <= 0) {
       throw new RegraNegocioException("Quantidade inválida!");
     }
-      estoque.get(indice).adicionarEstoque(quantidade);
-      produtoDAO.atualizarArquivo(estoque);
+      Produto produto = estoque.get(indice);
+      produto.adicionarEstoque(quantidade);
+      produtoDAO.atualizar(produto);
   }
 
   public void registrarSaida(String nome, int quantidade) throws RegraNegocioException {
@@ -106,8 +108,9 @@ public class EstoqueService {
     if (quantidade > estoque.get(indice).getQuantidade()) {
       throw new RegraNegocioException("Saldo insuficiente em estoque!");
     }
-      estoque.get(indice).removerEstoque(quantidade);
-      produtoDAO.atualizarArquivo(estoque); 
+      Produto produto = estoque.get(indice);
+      produto.removerEstoque(quantidade);
+      produtoDAO.atualizar(produto);
   }
 
   private int localizarIndice(String nomeProcurado) {
